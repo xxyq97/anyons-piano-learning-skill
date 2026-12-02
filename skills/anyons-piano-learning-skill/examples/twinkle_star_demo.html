@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anyons' Piano Learning Skill — 高清交互钢琴谱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--background, #f4f6fa);
+      color: var(--foreground, #0f172a);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 130px;
+    }
+    .panel {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border, #cbd5e1);
+      color: var(--muted-foreground, #475569);
+    }
+    .badge-primary {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #2563eb);
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground, #64748b);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button, select, input[type="number"] {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--card, #ffffff);
+      color: var(--foreground, #0f172a);
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    button:hover {
+      background: var(--accent, #eff6ff);
+    }
+    button.btn-primary {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #2563eb);
+      font-weight: 600;
+    }
+    button.btn-primary:hover {
+      opacity: 0.92;
+    }
+    button.btn-active {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #2563eb);
+      font-weight: 600;
+    }
+    .controls-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border, #e2e8f0);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .muted {
+      color: var(--muted-foreground, #64748b);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-input {
+      width: 56px;
+      padding: 4px 6px;
+      text-align: center;
+      cursor: text;
+    }
+    .sheet-title-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0 4px;
+      border-top: 1px solid var(--border, #e2e8f0);
+      margin-top: 8px;
+    }
+    .system-block {
+      margin-bottom: 6px;
+    }
+    .score-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      color: var(--foreground, #0f172a);
+    }
+    .score-svg text {
+      font-family: "Times New Roman", "Noto Serif SC", Georgia, "Songti SC", serif;
+      user-select: none;
+    }
+    .score-svg .sans-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .measure-hit {
+      cursor: pointer;
+      transition: fill 0.12s ease;
+    }
+    .measure-hit:hover {
+      fill: var(--primary, #2563eb);
+      fill-opacity: 0.08;
+    }
+    .measure-active {
+      fill: var(--primary, #2563eb) !important;
+      fill-opacity: 0.15 !important;
+    }
+    .measure-loop {
+      stroke: var(--primary, #2563eb);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+    }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted-foreground, #475569);
+    }
+    .tip-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #e2e8f0);
+      background: var(--background, #f8fafc);
+    }
+    /* Sticky Bottom Interactive Piano Keyboard */
+    .piano-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--card, #ffffff);
+      border-top: 1px solid var(--border, #cbd5e1);
+      padding: 8px 14px 10px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .piano-dock-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .piano-dock-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .piano-svg {
+      width: 100%;
+      height: 76px;
+      display: block;
+    }
+    .pk-white {
+      fill: #ffffff;
+      stroke: #94a3b8;
+      stroke-width: 0.8;
+      cursor: pointer;
+    }
+    .pk-black {
+      fill: #1e293b;
+      stroke: #0f172a;
+      stroke-width: 0.7;
+      cursor: pointer;
+    }
+    .pk-rh { fill: #3b82f6 !important; }
+    .pk-lh { fill: #8b5cf6 !important; }
+    .pk-both { fill: #0ea5e9 !important; }
+    .dock-collapsed .piano-svg { display: none; }
+
+    @media print {
+      .no-print, .piano-dock { display: none !important; }
+      body { background: #ffffff !important; color: #111111 !important; padding: 0 !important; }
+      .page-wrap { padding-bottom: 0 !important; }
+      .panel { border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important; }
+      .system-block { break-inside: avoid; page-break-inside: avoid; }
+      .score-svg { color: #111111 !important; }
+      .print-ink { fill: #111111 !important; stroke: #111111 !important; }
+      .print-muted { fill: #444444 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Top Header & Interactive Learning Toolbar -->
+    <header class="panel">
+      <div class="header-top">
+        <div>
+          <div class="badges">
+            <span class="badge badge-primary">Anyons' Piano Learning Skill</span>
+            <span class="badge">中央音乐学院（CCOM）记谱规范</span>
+            <span class="badge" id="badgeMeasureCount">—</span>
+          </div>
+          <h1 id="pageTitle">加载曲谱中...</h1>
+          <p class="subtitle" id="pageSubtitle"></p>
+        </div>
+        <div class="no-print btn-row">
+          <button id="btnPlay" class="btn-primary">▶ 播放全曲</button>
+          <button id="btnStop">■ 停止</button>
+          <button id="btnPrint">🖨 打印 / 导出 PDF</button>
+        </div>
+      </div>
+
+      <!-- Practice Controls -->
+      <div class="no-print controls-grid">
+        <div class="control-bar">
+          <!-- View Mode Switch -->
+          <div class="control-group">
+            <span class="muted">谱面视图：</span>
+            <button data-view="staff" class="view-btn">五线谱大谱表</button>
+            <button data-view="jianpu" class="view-btn">标准简谱</button>
+          </div>
+          <!-- Hands Separate Mode -->
+          <div class="control-group">
+            <span class="muted">分手练习：</span>
+            <button data-hand="both" class="hand-btn btn-active">双手合奏</button>
+            <button data-hand="rh" class="hand-btn">仅右手 (RH)</button>
+            <button data-hand="lh" class="hand-btn">仅左手 (LH)</button>
+          </div>
+          <!-- Transposition -->
+          <div class="control-group">
+            <span class="muted">移调：</span>
+            <select id="keySelect" title="实时移调"></select>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <!-- Tempo & Metronome -->
+          <div class="control-group">
+            <span class="muted">速度：</span>
+            <input id="tempoSlider" type="range" min="40" max="160" value="80" style="width:110px;" />
+            <span id="tempoVal" class="mono" style="min-width:56px;">♩=80</span>
+            <button id="btnMetro" title="开启/关闭节拍器">🥁 节拍器：关</button>
+          </div>
+          <!-- A-B Loop Practice -->
+          <div class="control-group">
+            <span class="muted">区间循环：</span>
+            <span>第</span>
+            <input id="loopStart" class="num-input mono" type="number" min="1" value="1" />
+            <span>–</span>
+            <input id="loopEnd" class="num-input mono" type="number" min="1" value="4" />
+            <span>小节</span>
+            <button id="btnLoop">🔁 循环：关</button>
+          </div>
+          <!-- Status Readout -->
+          <span id="nowPlaying" class="mono muted">点击任意小节即可随点随播</span>
+        </div>
+
+        <!-- Section Quick Jump -->
+        <div class="control-group" id="sectionNav"></div>
+      </div>
+    </header>
+
+    <!-- Main Sheet Music Surface -->
+    <main class="panel">
+      <div class="sheet-title-bar">
+        <div>
+          <div id="sheetTitle" style="font-size:18px;font-weight:700;"></div>
+          <div id="sheetMetaLine" class="muted" style="font-size:12px;margin-top:2px;"></div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;" class="muted">
+          <div>中央音乐学院标准 · 指法 1–5 · 切分踏板 Ped. *</div>
+          <div id="viewModeHint">当前视图：五线谱大谱表（点击任意小节起播）</div>
+        </div>
+      </div>
+      <div id="scoreContainer"></div>
+    </main>
+
+    <!-- Beginner Practice Tips & CCOM Legend -->
+    <section class="panel" id="tipsPanel">
+      <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;">🎹 初学者练琴要点（中央音乐学院教学建议）</div>
+      <div class="tips-grid" id="tipsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Interactive Live Piano Keyboard -->
+  <div class="piano-dock no-print" id="pianoDock">
+    <div class="piano-dock-inner">
+      <div class="piano-dock-head">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <strong>实时琴键同步（C2–C7）</strong>
+          <span><span class="legend-dot" style="background:#3b82f6;"></span>右手 (RH)</span>
+          <span><span class="legend-dot" style="background:#8b5cf6;"></span>左手 (LH)</span>
+          <span id="activeNotesReadout" class="mono muted">当前发音：—</span>
+        </div>
+        <button id="btnToggleDock" style="padding:2px 8px;font-size:11px;">收起键盘</button>
+      </div>
+      <svg id="pianoSvg" class="piano-svg" viewBox="0 0 1050 84" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SCORE_DATA JSON PAYLOAD (Replace this JSON block for any new piece!)    -->
+  <!-- ======================================================================= -->
+  <script id="score-data" type="application/json">
+{
+  "meta": {
+    "title": "《小星星》经典入门变奏（莫扎特主题）",
+    "subtitle": "Anyons' Piano Learning Skill 示例曲 · 中央音乐学院初学 1–2 级规范示范",
+    "key": "C",
+    "mode": "major",
+    "jianpuDoOctave": 4,
+    "timeSig": "4/4",
+    "bpm": 88,
+    "tempoTerm": "Moderato（中板，明亮如歌）",
+    "defaultView": "staff",
+    "barsPerSystem": 4,
+    "practiceTips": [
+      "A 段（m.1–4）左手为经典阿尔贝蒂低音（5-1-3-1），注意大拇指轻巧贴键，音量弱于右手主旋律。",
+      "B 段（m.5–8）出现跳音（.）与保持音（-）对比：先点击「仅右手」慢速（♩=68）练熟手腕呼吸，再合双手。",
+      "A' 段（m.9–12）右手第 9–10 小节有八分音符经过音，请严格遵循标注指法（1-2-4-5），并用「A–B 循环」重点巩固第 9–12 小节。",
+      "踏板提示：全曲按和弦每 2 拍或每 4 拍切分换一次踏板（Ped. → ∧ → *），第 5–6 小节跳音处暂不踩踏板以保持颗粒感。"
+    ]
+  },
+  "sections": [
+    {
+      "id": "secA",
+      "name": "A 段 · 主题呈示",
+      "start": 1,
+      "end": 4,
+      "desc": "经典阿尔贝蒂分解伴奏 + 温柔连奏"
+    },
+    {
+      "id": "secB",
+      "name": "B 段 · 对比中段",
+      "start": 5,
+      "end": 8,
+      "desc": "跳音与保持音对比，强化触键控制"
+    },
+    {
+      "id": "secA2",
+      "name": "A' 段 · 变奏再现",
+      "start": 9,
+      "end": 12,
+      "desc": "右手流动八分加花 + 温暖主和弦收束"
+    }
+  ],
+  "measures": [
+    {
+      "num": 1,
+      "section": "secA",
+      "dynamics": "mp",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "C4"
+          ],
+          "d": 1,
+          "f": [
+            1
+          ],
+          "slurStart": true,
+          "lyric": "一"
+        },
+        {
+          "n": [
+            "C4"
+          ],
+          "d": 1,
+          "f": [
+            1
+          ],
+          "lyric": "闪"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "lyric": "一"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "lyric": "闪"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3"
+          ],
+          "d": 0.5,
+          "f": [
+            3
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3"
+          ],
+          "d": 0.5,
+          "f": [
+            3
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "section": "secA",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "F"
+        },
+        {
+          "beat": 2,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "A4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "art": "tenuto",
+          "lyric": "亮"
+        },
+        {
+          "n": [
+            "A4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "lyric": "晶"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 2,
+          "f": [
+            4
+          ],
+          "slurEnd": true,
+          "lyric": "晶"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "F3"
+          ],
+          "d": 0.5,
+          "f": [
+            4
+          ]
+        },
+        {
+          "n": [
+            "A3"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "A3"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3"
+          ],
+          "d": 0.5,
+          "f": [
+            3
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "section": "secA",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "F"
+        },
+        {
+          "beat": 2,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "slurStart": true,
+          "lyric": "满"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "lyric": "天"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "都"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "是"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "F3"
+          ],
+          "d": 0.5,
+          "f": [
+            4
+          ]
+        },
+        {
+          "n": [
+            "A3"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "A3"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "C3"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3"
+          ],
+          "d": 0.5,
+          "f": [
+            3
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "section": "secA",
+      "doubleBar": true,
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "G7"
+        },
+        {
+          "beat": 2,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 1,
+          "f": [
+            2
+          ],
+          "lyric": "小"
+        },
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 1,
+          "f": [
+            2
+          ],
+          "lyric": "星"
+        },
+        {
+          "n": [
+            "C4"
+          ],
+          "d": 2,
+          "f": [
+            1
+          ],
+          "slurEnd": true,
+          "lyric": "星"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "B2"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "F3"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "G3"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ]
+        },
+        {
+          "n": [
+            "C3",
+            "E3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "section": "secB",
+      "dynamics": "mf",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        },
+        {
+          "beat": 2,
+          "symbol": "F"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "art": "staccato",
+          "lyric": "挂"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "art": "staccato",
+          "lyric": "在"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "art": "staccato",
+          "lyric": "天"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "art": "staccato",
+          "lyric": "上"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "E3",
+            "G3"
+          ],
+          "d": 1,
+          "f": [
+            3,
+            1
+          ],
+          "art": "staccato"
+        },
+        {
+          "n": [
+            "R"
+          ],
+          "d": 1
+        },
+        {
+          "n": [
+            "F3",
+            "A3"
+          ],
+          "d": 1,
+          "f": [
+            2,
+            1
+          ],
+          "art": "staccato"
+        },
+        {
+          "n": [
+            "R"
+          ],
+          "d": 1
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "section": "secB",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        },
+        {
+          "beat": 2,
+          "symbol": "G"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "art": "staccato",
+          "lyric": "放"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "art": "staccato",
+          "lyric": "光"
+        },
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 2,
+          "f": [
+            2
+          ],
+          "art": "tenuto",
+          "lyric": "明"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "E3",
+            "G3"
+          ],
+          "d": 1,
+          "f": [
+            3,
+            1
+          ],
+          "art": "staccato"
+        },
+        {
+          "n": [
+            "R"
+          ],
+          "d": 1
+        },
+        {
+          "n": [
+            "B2",
+            "D3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "section": "secB",
+      "dynamics": "cresc.",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        },
+        {
+          "beat": 2,
+          "symbol": "F"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "slurStart": true,
+          "lyric": "好"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 1,
+          "f": [
+            5
+          ],
+          "lyric": "像"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "lyric": "许"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "lyric": "多"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "C3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        },
+        {
+          "n": [
+            "F3",
+            "A3"
+          ],
+          "d": 2,
+          "f": [
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "section": "secB",
+      "doubleBar": true,
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        },
+        {
+          "beat": 2,
+          "symbol": "G7"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "小"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "眼"
+        },
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 2,
+          "f": [
+            2
+          ],
+          "slurEnd": true,
+          "lyric": "睛"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "C3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        },
+        {
+          "n": [
+            "G2",
+            "F3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "section": "secA2",
+      "dynamics": "f",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "C4"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ],
+          "slurStart": true,
+          "lyric": "一"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "C4"
+          ],
+          "d": 0.5,
+          "f": [
+            1
+          ],
+          "lyric": "闪"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 0.5,
+          "f": [
+            4
+          ],
+          "lyric": "一"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 0.5,
+          "f": [
+            4
+          ],
+          "lyric": "闪"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 0.5,
+          "f": [
+            2
+          ]
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "C3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 10,
+      "section": "secA2",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "F"
+        },
+        {
+          "beat": 2,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "A4"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ],
+          "art": "accent",
+          "lyric": "亮"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 0.5,
+          "f": [
+            4
+          ]
+        },
+        {
+          "n": [
+            "A4"
+          ],
+          "d": 0.5,
+          "f": [
+            5
+          ],
+          "lyric": "晶"
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 0.5,
+          "f": [
+            3
+          ]
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 2,
+          "f": [
+            4
+          ],
+          "slurEnd": true,
+          "lyric": "晶"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "F3",
+            "A3"
+          ],
+          "d": 2,
+          "f": [
+            4,
+            2
+          ]
+        },
+        {
+          "n": [
+            "C3",
+            "E3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "num": 11,
+      "section": "secA2",
+      "dynamics": "dim.",
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "Dm"
+        },
+        {
+          "beat": 2,
+          "symbol": "C/E"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 0.75,
+          "f": [
+            4
+          ],
+          "slurStart": true,
+          "lyric": "满"
+        },
+        {
+          "n": [
+            "G4"
+          ],
+          "d": 0.25,
+          "f": [
+            5
+          ]
+        },
+        {
+          "n": [
+            "F4"
+          ],
+          "d": 1,
+          "f": [
+            4
+          ],
+          "lyric": "天"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "都"
+        },
+        {
+          "n": [
+            "E4"
+          ],
+          "d": 1,
+          "f": [
+            3
+          ],
+          "lyric": "是"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "D3",
+            "A3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        },
+        {
+          "n": [
+            "E3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "num": 12,
+      "section": "secA2",
+      "dynamics": "p, rit.",
+      "finalBar": true,
+      "chords": [
+        {
+          "beat": 0,
+          "symbol": "G7"
+        },
+        {
+          "beat": 2,
+          "symbol": "C"
+        }
+      ],
+      "pedal": [
+        {
+          "beat": 0,
+          "type": "down"
+        },
+        {
+          "beat": 2,
+          "type": "change"
+        },
+        {
+          "beat": 3.75,
+          "type": "up"
+        }
+      ],
+      "rh": [
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 1,
+          "f": [
+            2
+          ],
+          "lyric": "小"
+        },
+        {
+          "n": [
+            "D4"
+          ],
+          "d": 1,
+          "f": [
+            2
+          ],
+          "lyric": "星"
+        },
+        {
+          "n": [
+            "C4",
+            "E4",
+            "C5"
+          ],
+          "d": 2,
+          "f": [
+            1,
+            2,
+            5
+          ],
+          "slurEnd": true,
+          "lyric": "星"
+        }
+      ],
+      "lh": [
+        {
+          "n": [
+            "G2",
+            "F3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        },
+        {
+          "n": [
+            "C3",
+            "G3"
+          ],
+          "d": 2,
+          "f": [
+            5,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. MUSIC THEORY CORE (CCOM Fixed-Pitch Staff <-> Movable-Do Jianpu Engine)
+    // =========================================================================
+    const SCORE_DATA = JSON.parse(document.getElementById("score-data").textContent);
+
+    const KEYS = {
+      "C":  { tonicPc: 0,  sig: 0,  label: "1 = C",  name: "C大调 / a小调",  useFlats: false, scale: ["C","D","E","F","G","A","B"] },
+      "G":  { tonicPc: 7,  sig: 1,  label: "1 = G",  name: "G大调 / e小调",  useFlats: false, scale: ["G","A","B","C","D","E","F#"] },
+      "D":  { tonicPc: 2,  sig: 2,  label: "1 = D",  name: "D大调 / b小调",  useFlats: false, scale: ["D","E","F#","G","A","B","C#"] },
+      "A":  { tonicPc: 9,  sig: 3,  label: "1 = A",  name: "A大调 / #f小调", useFlats: false, scale: ["A","B","C#","D","E","F#","G#"] },
+      "E":  { tonicPc: 4,  sig: 4,  label: "1 = E",  name: "E大调 / #c小调", useFlats: false, scale: ["E","F#","G#","A","B","C#","D#"] },
+      "B":  { tonicPc: 11, sig: 5,  label: "1 = B",  name: "B大调 / #g小调", useFlats: false, scale: ["B","C#","D#","E","F#","G#","A#"] },
+      "F#": { tonicPc: 6,  sig: 6,  label: "1 = #F", name: "#F大调 / #d小调",useFlats: false, scale: ["F#","G#","A#","B","C#","D#","E#"] },
+      "F":  { tonicPc: 5,  sig: -1, label: "1 = F",  name: "F大调 / d小调",  useFlats: true,  scale: ["F","G","A","Bb","C","D","E"] },
+      "Bb": { tonicPc: 10, sig: -2, label: "1 = ♭B", name: "♭B大调 / g小调", useFlats: true,  scale: ["Bb","C","D","Eb","F","G","A"] },
+      "Eb": { tonicPc: 3,  sig: -3, label: "1 = ♭E", name: "♭E大调 / c小调", useFlats: true,  scale: ["Eb","F","G","Ab","Bb","C","D"] },
+      "Ab": { tonicPc: 8,  sig: -4, label: "1 = ♭A", name: "♭A大调 / f小调", useFlats: true,  scale: ["Ab","Bb","C","Db","Eb","F","G"] },
+      "Db": { tonicPc: 1,  sig: -5, label: "1 = ♭D", name: "♭D大调 / ♭b小调",useFlats: true,  scale: ["Db","Eb","F","Gb","Ab","Bb","C"] },
+      "Gb": { tonicPc: 6,  sig: -6, label: "1 = ♭G", name: "♭G大调 / ♭e小调",useFlats: true,  scale: ["Gb","Ab","Bb","Cb","Db","Eb","F"] }
+    };
+
+    const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+    const SHARP_ORDER = ["F", "C", "G", "D", "A", "E", "B"];
+    const FLAT_ORDER  = ["B", "E", "A", "D", "G", "C", "F"];
+    // Diatonic step index relative to C0 (C4 = 28)
+    // Treble staff lines: E4(30), G4(32), B4(34), D5(36), F5(38)
+    // Bass staff lines:   G2(18), B2(20), D3(22), F3(24), A3(26)
+    const SHARP_TREBLE_STEPS = [38, 35, 39, 36, 33, 37, 34]; // F5 C5 G5 D5 A4 E5 B4
+    const FLAT_TREBLE_STEPS  = [34, 37, 33, 36, 32, 35, 31]; // B4 E5 A4 D5 G4 C5 F4
+    const SHARP_BASS_STEPS   = [24, 21, 25, 22, 19, 23, 20]; // F3 C3 G3 D3 A2 E3 B2
+    const FLAT_BASS_STEPS    = [20, 23, 19, 22, 18, 21, 17]; // B2 E3 A2 D3 G2 C3 F2
+
+    const TIME_BEATS = { "4/4": 4, "3/4": 3, "2/4": 2, "6/8": 3 };
+    const BEATS_PER_MEASURE = TIME_BEATS[SCORE_DATA.meta.timeSig] || 4;
+    const BASE_KEY = KEYS[SCORE_DATA.meta.key] ? SCORE_DATA.meta.key : "C";
+
+    // Application State
+    let currentView = SCORE_DATA.meta.defaultView === "jianpu" ? "jianpu" : "staff";
+    let activeKeyName = BASE_KEY;
+    let handMode = "both"; // both | rh | lh
+    let currentBpm = SCORE_DATA.meta.bpm || 80;
+    let metroOn = false;
+    let loopOn = false;
+    let loopStartM = 1;
+    let loopEndM = Math.min(4, SCORE_DATA.measures.length);
+
+    function getTransposeSemitones() {
+      let diff = KEYS[activeKeyName].tonicPc - KEYS[BASE_KEY].tonicPc;
+      if (diff > 6) diff -= 12;
+      if (diff < -6) diff += 12;
+      return diff;
+    }
+
+    function parseNoteToken(tok) {
+      if (tok === "R" || tok === "0") return { rest: true, midi: null };
+      const m = tok.match(/^([A-G])([#b]?)([0-8])$/);
+      if (!m) throw new Error("Invalid concert note: " + tok);
+      const letter = m[1], acc = m[2], oct = Number(m[3]);
+      const shift = acc === "#" ? 1 : acc === "b" ? -1 : 0;
+      const midi = (oct + 1) * 12 + LETTER_PC[letter] + shift;
+      return { rest: false, letter, acc, oct, midi };
+    }
+
+    function getKeyAccMap(keyName) {
+      const k = KEYS[keyName];
+      const map = { C: 0, D: 0, E: 0, F: 0, G: 0, A: 0, B: 0 };
+      if (k.sig > 0) for (let i = 0; i < k.sig; i++) map[SHARP_ORDER[i]] = 1;
+      if (k.sig < 0) for (let i = 0; i < Math.abs(k.sig); i++) map[FLAT_ORDER[i]] = -1;
+      return map;
+    }
+
+    // Spell a MIDI note cleanly in the active key signature (returns letter, oct, accShift, diatonicStep)
+    function spellMidiInKey(midi, keyName) {
+      const k = KEYS[keyName];
+      const pc = ((midi % 12) + 12) % 12;
+      // Prefer diatonic spelling from the active key scale first
+      for (const s of k.scale) {
+        const l = s[0];
+        const sh = s[1] === "#" ? 1 : s[1] === "b" ? -1 : 0;
+        const spc = (LETTER_PC[l] + sh + 12) % 12;
+        if (spc === pc) {
+          const oct = Math.floor((midi - sh) / 12) - 1;
+          const step = oct * 7 + LETTERS.indexOf(l);
+          return { letter: l, accShift: sh, oct, step, midi };
+        }
+      }
+      // Chromatic note: spell with flat in flat keys, sharp in sharp keys
+      const sharpSpell = [
+        ["C",0],["C",1],["D",0],["D",1],["E",0],["F",0],
+        ["F",1],["G",0],["G",1],["A",0],["A",1],["B",0]
+      ];
+      const flatSpell = [
+        ["C",0],["D",-1],["D",0],["E",-1],["E",0],["F",0],
+        ["G",-1],["G",0],["A",-1],["A",0],["B",-1],["B",0]
+      ];
+      const [l, sh] = (k.useFlats ? flatSpell : sharpSpell)[pc];
+      const oct = Math.floor((midi - sh) / 12) - 1;
+      const step = oct * 7 + LETTERS.indexOf(l);
+      return { letter: l, accShift: sh, oct, step, midi };
+    }
+
+    // Convert MIDI to Movable-Do Jianpu in active key
+    function midiToJianpu(midi, keyName) {
+      const k = KEYS[keyName];
+      const doOct = SCORE_DATA.meta.jianpuDoOctave ?? 4;
+      const baseDoMidi = (doOct + 1) * 12 + k.tonicPc;
+      const rel = midi - baseDoMidi;
+      const octShift = Math.floor(rel / 12);
+      const semi = ((rel % 12) + 12) % 12;
+      const table = k.useFlats
+        ? [
+            { d:"1", a:"" }, { d:"2", a:"♭" }, { d:"2", a:"" }, { d:"3", a:"♭" },
+            { d:"3", a:"" }, { d:"4", a:"" },  { d:"5", a:"♭" }, { d:"5", a:"" },
+            { d:"6", a:"♭" }, { d:"6", a:"" }, { d:"7", a:"♭" }, { d:"7", a:"" }
+          ]
+        : [
+            { d:"1", a:"" }, { d:"1", a:"♯" }, { d:"2", a:"" }, { d:"2", a:"♯" },
+            { d:"3", a:"" }, { d:"4", a:"" },  { d:"4", a:"♯" }, { d:"5", a:"" },
+            { d:"5", a:"♯" }, { d:"6", a:"" }, { d:"7", a:"♭" }, { d:"7", a:"" }
+          ];
+      return { digit: table[semi].d, acc: table[semi].a, oct: octShift, midi };
+    }
+
+    function transposeChordSymbol(sym, semitones, useFlats) {
+      if (!sym || semitones === 0) return sym;
+      const m = sym.match(/^([A-G][#b]?)(.*)$/);
+      if (!m) return sym;
+      const rootTok = m[1], suffix = m[2];
+      const rootPc = (LETTER_PC[rootTok[0]] + (rootTok[1] === "#" ? 1 : rootTok[1] === "b" ? -1 : 0) + 12) % 12;
+      const newPc = (rootPc + semitones + 12) % 12;
+      const names = useFlats
+        ? ["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"]
+        : ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","B♭","B"];
+      // Also transpose slash bass if present
+      const slash = suffix.match(/^(.*)\/([A-G][#b]?)$/);
+      if (slash) {
+        const bTok = slash[2];
+        const bPc = (LETTER_PC[bTok[0]] + (bTok[1] === "#" ? 1 : bTok[1] === "b" ? -1 : 0) + 12) % 12;
+        return names[newPc] + slash[1] + "/" + names[(bPc + semitones + 12) % 12];
+      }
+      return names[newPc] + suffix;
+    }
+
+    function midiToLabel(midi) {
+      const names = KEYS[activeKeyName].useFlats
+        ? ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"]
+        : ["C","C#","D","D#","E","F","F#","G","G#","A","Bb","B"];
+      return names[midi % 12] + (Math.floor(midi / 12) - 1);
+    }
+
+    // =========================================================================
+    // 2. SHARED SVG HELPERS & BEAT LAYOUT
+    // =========================================================================
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function computeBeatLayout(events, xStart, mWidth, beats) {
+      const padL = 12, padR = 10;
+      const usableW = mWidth - padL - padR;
+      const beatW = usableW / beats;
+      const items = [];
+      let t = 0;
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        const bIdx = Math.min(beats - 1, Math.floor(t + 1e-6));
+        items.push({ ev, idx: i, start: t, end: t + ev.d, beatIdx: bIdx });
+        t += ev.d;
+      }
+      const byBeat = Array.from({ length: beats }, () => []);
+      items.forEach(it => byBeat[it.beatIdx].push(it));
+
+      for (let b = 0; b < beats; b++) {
+        const grp = byBeat[b];
+        const bx = xStart + padL + b * beatW;
+        if (grp.length === 1) {
+          grp[0].x = bx + beatW * 0.22;
+        } else if (grp.length === 2) {
+          const dotted = Math.abs(grp[0].ev.d - 0.75) < 1e-6;
+          grp[0].x = bx + beatW * (dotted ? 0.18 : 0.20);
+          grp[1].x = bx + beatW * (dotted ? 0.78 : 0.70);
+        } else if (grp.length === 3) {
+          const firstLong = grp[0].ev.d >= 0.49;
+          grp[0].x = bx + beatW * 0.12;
+          grp[1].x = bx + beatW * (firstLong ? 0.54 : 0.42);
+          grp[2].x = bx + beatW * 0.84;
+        } else if (grp.length >= 4) {
+          for (let j = 0; j < grp.length; j++) {
+            grp[j].x = bx + beatW * (0.08 + (j / (grp.length - 1)) * 0.80);
+          }
+        }
+      }
+      return { items, byBeat, beatW, padL };
+    }
+
+    function drawBrace(svg, x, yTop, yBot) {
+      const yMid = (yTop + yBot) / 2;
+      const d = `M ${x + 5} ${yTop} C ${x - 5} ${yTop + 8}, ${x + 2} ${yMid - 14}, ${x - 7} ${yMid} C ${x + 2} ${yMid + 14}, ${x - 5} ${yBot - 8}, ${x + 5} ${yBot}`;
+      svg.appendChild(el("path", { d, fill: "none", stroke: "currentColor", "stroke-width": "1.8", class: "print-ink" }));
+    }
+
+    function drawCurve(svg, x1, y1, x2, y2, up = true, dashed = false) {
+      const mx = (x1 + x2) / 2;
+      const lift = Math.min(18, Math.max(9, Math.abs(x2 - x1) * 0.14));
+      const cy = Math.min(y1, y2) * (up ? 1 : 0) + Math.max(y1, y2) * (up ? 0 : 1) + (up ? -lift : lift);
+      const attrs = {
+        d: `M ${x1} ${y1} Q ${mx} ${cy} ${x2} ${y2}`,
+        fill: "none", stroke: "currentColor", "stroke-width": "1.25", class: "print-ink"
+      };
+      if (dashed) attrs["stroke-dasharray"] = "3 2";
+      svg.appendChild(el("path", attrs));
+    }
+
+    function drawPedalMarks(svg, measure, mx, mWidth, beats, pedY) {
+      if (!measure.pedal || !measure.pedal.length) return;
+      const padL = 12, usableW = mWidth - 22;
+      const bx = (beat) => mx + padL + (beat / beats) * usableW;
+      const peds = [...measure.pedal].sort((a, b) => a.beat - b.beat);
+
+      // Draw pedal line segments
+      let activeStart = null;
+      peds.forEach((p, idx) => {
+        const x = bx(p.beat);
+        if (p.type === "down") {
+          svg.appendChild(el("text", {
+            x: x, y: pedY, "font-size": 11, "font-style": "italic", "font-weight": "700",
+            fill: "var(--muted-foreground, #475569)", class: "print-muted"
+          }, "Ped."));
+          activeStart = x + 22;
+        } else if (p.type === "change") {
+          if (activeStart !== null && x - 4 > activeStart) {
+            svg.appendChild(el("line", {
+              x1: activeStart, y1: pedY - 3, x2: x - 4, y2: pedY - 3,
+              stroke: "var(--muted-foreground, #64748b)", "stroke-width": "1", class: "print-muted"
+            }));
+          }
+          svg.appendChild(el("path", {
+            d: `M ${x - 4} ${pedY - 3} L ${x} ${pedY - 9} L ${x + 4} ${pedY - 3}`,
+            fill: "none", stroke: "var(--muted-foreground, #64748b)", "stroke-width": "1.1", class: "print-muted"
+          }));
+          activeStart = x + 4;
+        } else if (p.type === "up") {
+          if (activeStart !== null && x - 5 > activeStart) {
+            svg.appendChild(el("line", {
+              x1: activeStart, y1: pedY - 3, x2: x - 5, y2: pedY - 3,
+              stroke: "var(--muted-foreground, #64748b)", "stroke-width": "1", class: "print-muted"
+            }));
+          }
+          svg.appendChild(el("text", {
+            x: x, y: pedY + 1, "font-size": 13, "font-weight": "700", "text-anchor": "middle",
+            fill: "var(--muted-foreground, #475569)", class: "print-muted"
+          }, "*"));
+          activeStart = null;
+        }
+      });
+      if (activeStart !== null) {
+        svg.appendChild(el("line", {
+          x1: activeStart, y1: pedY - 3, x2: mx + mWidth - 2, y2: pedY - 3,
+          stroke: "var(--muted-foreground, #64748b)", "stroke-width": "1", class: "print-muted"
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 3. CCOM GRAND STAFF SVG RENDERER (五线谱大谱表)
+    // =========================================================================
+    function renderStaffSystem(sysMeasures, sysIdx, isFirstSys) {
+      const W = 1000;
+      const sigCount = Math.abs(KEYS[activeKeyName].sig);
+      const clefW = 34;
+      const sigW = sigCount * 9 + (sigCount ? 6 : 0);
+      const timeW = isFirstSys ? 24 : 4;
+      const leftMargin = 22 + clefW + sigW + timeW;
+      const rightMargin = 12;
+      const barsPerSys = SCORE_DATA.meta.barsPerSystem || 4;
+      const mWidth = (W - leftMargin - rightMargin) / barsPerSys;
+
+      const SP = 8; // staff line spacing (4px per diatonic step)
+      const trebleTop = 44;  // F5 = step 38
+      const trebleBot = trebleTop + 4 * SP; // E4 = step 30
+      const bassTop = 126;   // A3 = step 26
+      const bassBot = bassTop + 4 * SP;     // G2 = step 18
+      const hasLyrics = sysMeasures.some(m => m.rh.some(e => e.lyric));
+      const hasPedal = sysMeasures.some(m => m.pedal && m.pedal.length);
+      const dynY = (trebleBot + bassTop) / 2 + 4;
+      const lyricY = hasLyrics ? bassBot + 26 : bassBot + 10;
+      const pedY = (hasLyrics ? lyricY + 20 : bassBot + 26);
+      const H = (hasPedal ? pedY + 12 : (hasLyrics ? lyricY + 12 : bassBot + 24));
+
+      const stepToY = (step, isBass) => {
+        // Treble top line F5 = step 38; Bass top line A3 = step 26
+        const topStep = isBass ? 26 : 38;
+        const topY = isBass ? bassTop : trebleTop;
+        return topY + (topStep - step) * (SP / 2);
+      };
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "score-svg" });
+      const firstM = sysMeasures[0];
+
+      // Measure number
+      svg.appendChild(el("text", {
+        x: 20, y: trebleTop - 16, "font-size": 11.5, fill: "var(--muted-foreground, #64748b)", class: "print-muted"
+      }, `(${firstM.num})`));
+
+      // 5 lines for Treble & 5 lines for Bass
+      const staffStartX = 20;
+      const staffEndX = leftMargin + sysMeasures.length * mWidth;
+      for (let i = 0; i < 5; i++) {
+        svg.appendChild(el("line", {
+          x1: staffStartX, y1: trebleTop + i * SP, x2: staffEndX, y2: trebleTop + i * SP,
+          stroke: "currentColor", "stroke-width": "0.85", opacity: "0.75", class: "print-ink"
+        }));
+        svg.appendChild(el("line", {
+          x1: staffStartX, y1: bassTop + i * SP, x2: staffEndX, y2: bassTop + i * SP,
+          stroke: "currentColor", "stroke-width": "0.85", opacity: "0.75", class: "print-ink"
+        }));
+      }
+
+      // Opening grand-staff line & curly brace
+      drawBrace(svg, staffStartX - 6, trebleTop, bassBot);
+      svg.appendChild(el("line", {
+        x1: staffStartX, y1: trebleTop, x2: staffStartX, y2: bassBot,
+        stroke: "currentColor", "stroke-width": "1.5", class: "print-ink"
+      }));
+
+      // Clefs (Treble & Bass)
+      svg.appendChild(el("text", {
+        x: staffStartX + 4, y: trebleBot - 2, "font-size": 44, fill: "currentColor", class: "print-ink"
+      }, "𝄞"));
+      svg.appendChild(el("text", {
+        x: staffStartX + 5, y: bassTop + 26, "font-size": 31, fill: "currentColor", class: "print-ink"
+      }, "𝄢"));
+
+      // Key Signature Sharps/Flats on both staves
+      const sig = KEYS[activeKeyName].sig;
+      const sigX0 = staffStartX + clefW;
+      if (sig !== 0) {
+        const isSharp = sig > 0;
+        const sym = isSharp ? "♯" : "♭";
+        const tSteps = isSharp ? SHARP_TREBLE_STEPS : FLAT_TREBLE_STEPS;
+        const bSteps = isSharp ? SHARP_BASS_STEPS : FLAT_BASS_STEPS;
+        for (let i = 0; i < Math.abs(sig); i++) {
+          const sx = sigX0 + i * 9;
+          svg.appendChild(el("text", {
+            x: sx, y: stepToY(tSteps[i], false) + 4.5, "font-size": 14, "font-weight": "700",
+            fill: "currentColor", class: "print-ink"
+          }, sym));
+          svg.appendChild(el("text", {
+            x: sx, y: stepToY(bSteps[i], true) + 4.5, "font-size": 14, "font-weight": "700",
+            fill: "currentColor", class: "print-ink"
+          }, sym));
+        }
+      }
+
+      // Time Signature (first system)
+      if (isFirstSys) {
+        const [numT, denT] = SCORE_DATA.meta.timeSig.split("/");
+        const tx = sigX0 + sigW + 8;
+        [trebleTop, bassTop].forEach(topY => {
+          svg.appendChild(el("text", {
+            x: tx, y: topY + 14.5, "font-size": 17, "font-weight": "700", "text-anchor": "middle",
+            fill: "currentColor", class: "print-ink"
+          }, numT));
+          svg.appendChild(el("text", {
+            x: tx, y: topY + 30.5, "font-size": 17, "font-weight": "700", "text-anchor": "middle",
+            fill: "currentColor", class: "print-ink"
+          }, denT));
+        });
+      }
+
+      const semiShift = getTransposeSemitones();
+      const useFlats = KEYS[activeKeyName].useFlats;
+      const keyAccMap = getKeyAccMap(activeKeyName);
+
+      // Draw each measure (initialize cross-system incoming ties if previous system ended with tieStart)
+      let pendingTie = { rh: null, lh: null };
+      let pendingSlur = { rh: null, lh: null };
+      if (sysIdx > 0) {
+        const prevM = SCORE_DATA.measures[sysIdx - 1];
+        if (prevM.rh.length && prevM.rh[prevM.rh.length - 1].tieStart) {
+          pendingTie.rh = { x: leftMargin - 2, y: trebleTop + 12 };
+        }
+        if (prevM.lh.length && prevM.lh[prevM.lh.length - 1].tieStart) {
+          pendingTie.lh = { x: leftMargin - 2, y: bassBot - 4 };
+        }
+      }
+
+      sysMeasures.forEach((m, mIdx) => {
+        const mx = leftMargin + mIdx * mWidth;
+        const inLoop = loopOn && m.num >= loopStartM && m.num <= loopEndM;
+
+        const hitRect = el("rect", {
+          x: mx, y: 10, width: mWidth, height: H - 14, rx: 4,
+          fill: "transparent",
+          class: "measure-hit" + (inLoop ? " measure-loop" : ""),
+          "data-measure": m.num
+        });
+        hitRect.addEventListener("click", () => startPlaybackFrom(m.num - 1));
+        svg.appendChild(hitRect);
+
+        // Chords above treble
+        (m.chords || []).forEach(c => {
+          const cx = mx + 12 + (c.beat / BEATS_PER_MEASURE) * (mWidth - 22);
+          svg.appendChild(el("text", {
+            x: cx, y: 20, "font-size": 11.5, "font-weight": "700",
+            fill: "var(--primary, #2563eb)", class: "sans-text print-muted"
+          }, transposeChordSymbol(c.symbol, semiShift, useFlats)));
+        });
+
+        // Dynamics between staves (CCOM standard)
+        if (m.dynamics) {
+          svg.appendChild(el("text", {
+            x: mx + 12, y: dynY, "font-size": 12.5, "font-style": "italic", "font-weight": "700",
+            fill: "var(--foreground, #0f172a)", class: "print-ink"
+          }, m.dynamics));
+        }
+
+        // Render RH (Treble) and LH (Bass)
+        [["rh", false], ["lh", true]].forEach(([handKey, isBass]) => {
+          const lay = computeBeatLayout(m[handKey], mx, mWidth, BEATS_PER_MEASURE);
+          const barAcc = {}; // bar-scoped accidental map: `${letter}${oct}` -> shift
+          const renderedNotes = [];
+
+          lay.items.forEach(it => {
+            const ev = it.ev;
+            const parsed = ev.n.map(parseNoteToken);
+            const isRest = parsed[0].rest;
+            const x = it.x;
+
+            if (isRest) {
+              const midY = isBass ? (bassTop + 2 * SP) : (trebleTop + 2 * SP);
+              if (ev.d >= 4) {
+                svg.appendChild(el("rect", { x: x - 5, y: midY - SP, width: 10, height: 4.5, fill: "currentColor", class: "print-ink" }));
+              } else if (ev.d >= 2) {
+                svg.appendChild(el("rect", { x: x - 5, y: midY - 4.5, width: 10, height: 4.5, fill: "currentColor", class: "print-ink" }));
+              } else if (ev.d >= 1) {
+                svg.appendChild(el("text", { x, y: midY + 6, "font-size": 20, "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, "𝄽"));
+              } else if (ev.d >= 0.5) {
+                svg.appendChild(el("text", { x, y: midY + 5, "font-size": 18, "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, "𝄾"));
+              } else {
+                svg.appendChild(el("text", { x, y: midY + 6, "font-size": 18, "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, "𝄿"));
+              }
+              return;
+            }
+
+            const spelled = parsed.map(p => spellMidiInKey(p.midi + semiShift, activeKeyName));
+            const midStep = isBass ? 22 : 34; // D3 for bass, B4 for treble
+            const maxDist = spelled.reduce((best, s) => Math.abs(s.step - midStep) > Math.abs(best - midStep) ? s.step : best, spelled[0].step);
+            const stemUp = maxDist < midStep;
+            const hollow = ev.d >= 2;
+            const isWhole = ev.d >= 4;
+            const isDotted = [0.75, 1.5, 3].some(v => Math.abs(ev.d - v) < 1e-6);
+
+            let minY = Infinity, maxY = -Infinity;
+            spelled.forEach((sp, idx) => {
+              const ny = stepToY(sp.step, isBass);
+              minY = Math.min(minY, ny);
+              maxY = Math.max(maxY, ny);
+
+              // Ledger lines
+              const lowLine = isBass ? 18 : 30;
+              const highLine = isBass ? 26 : 38;
+              if (sp.step < lowLine) {
+                for (let ls = lowLine - 2; ls >= sp.step; ls -= 2) {
+                  const ly = stepToY(ls, isBass);
+                  svg.appendChild(el("line", { x1: x - 7.5, y1: ly, x2: x + 7.5, y2: ly, stroke: "currentColor", "stroke-width": "0.95", class: "print-ink" }));
+                }
+              }
+              if (sp.step > highLine) {
+                for (let ls = highLine + 2; ls <= sp.step; ls += 2) {
+                  const ly = stepToY(ls, isBass);
+                  svg.appendChild(el("line", { x1: x - 7.5, y1: ly, x2: x + 7.5, y2: ly, stroke: "currentColor", "stroke-width": "0.95", class: "print-ink" }));
+                }
+              }
+
+              // Bar-scoped accidental check (CCOM standard!)
+              const pitchKey = sp.letter + sp.oct;
+              const expected = (pitchKey in barAcc) ? barAcc[pitchKey] : keyAccMap[sp.letter];
+              if (sp.accShift !== expected && !ev.tieEnd) {
+                const sym = sp.accShift === 1 ? "♯" : sp.accShift === -1 ? "♭" : "♮";
+                svg.appendChild(el("text", {
+                  x: x - 10, y: ny + 4, "font-size": 12.5, "font-weight": "700", "text-anchor": "middle",
+                  fill: "currentColor", class: "print-ink"
+                }, sym));
+                barAcc[pitchKey] = sp.accShift;
+              }
+
+              // Notehead
+              const headAttrs = {
+                cx: x, cy: ny, rx: isWhole ? 5.6 : 4.7, ry: 3.5,
+                transform: isWhole ? "" : `rotate(-18 ${x} ${ny})`,
+                fill: hollow ? "var(--card, #ffffff)" : "currentColor",
+                stroke: "currentColor",
+                "stroke-width": hollow ? "1.6" : "0.8",
+                opacity: ev.tieEnd ? "0.55" : "1",
+                class: "print-ink"
+              };
+              svg.appendChild(el("ellipse", headAttrs));
+
+              // Augmentation dot
+              if (isDotted) {
+                const dotY = (sp.step % 2 === 0) ? ny - 2.5 : ny;
+                svg.appendChild(el("circle", { cx: x + 8.2, cy: dotY, r: 1.55, fill: "currentColor", class: "print-ink" }));
+              }
+            });
+
+            // Articulation (Staccato / Tenuto / Accent)
+            if (ev.art) {
+              const artY = stemUp ? (maxY + 10) : (minY - 9);
+              if (ev.art === "staccato") {
+                svg.appendChild(el("circle", { cx: x, cy: artY, r: 1.8, fill: "currentColor", class: "print-ink" }));
+              } else if (ev.art === "tenuto") {
+                svg.appendChild(el("line", { x1: x - 4.5, y1: artY, x2: x + 4.5, y2: artY, stroke: "currentColor", "stroke-width": "1.6", class: "print-ink" }));
+              } else if (ev.art === "accent") {
+                svg.appendChild(el("text", { x, y: artY + 4, "font-size": 12, "font-weight": "700", "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, ">"));
+              }
+            }
+
+            // CCOM Fingering (1-5): above RH, below LH
+            if (ev.f && ev.f.length) {
+              const fText = ev.f.slice().reverse().join("\u2009");
+              const fy = isBass ? Math.max(bassBot + 14, maxY + 16) : Math.min(trebleTop - 8, minY - 12);
+              svg.appendChild(el("text", {
+                x, y: fy, "font-size": 10, "font-weight": "600", "text-anchor": "middle",
+                fill: "var(--muted-foreground, #475569)", class: "sans-text print-muted"
+              }, ev.f.length === 1 ? String(ev.f[0]) : fText));
+            }
+
+            // Lyric (RH only, displayed neatly beneath Bass staff)
+            if (!isBass && ev.lyric) {
+              svg.appendChild(el("text", {
+                x, y: lyricY, "font-size": 11, "text-anchor": "middle",
+                fill: "var(--muted-foreground, #334155)", class: "sans-text print-muted"
+              }, ev.lyric));
+            }
+
+            const info = { it, ev, x, minY, maxY, stemUp, isWhole, spelled };
+            renderedNotes.push(info);
+
+            // Tie rendering
+            if (ev.tieEnd && pendingTie[handKey]) {
+              const pt = pendingTie[handKey];
+              drawCurve(svg, pt.x + 4, pt.y, x - 4, isBass ? maxY + 5 : minY - 5, !isBass);
+              pendingTie[handKey] = null;
+            }
+            if (ev.tieStart) {
+              pendingTie[handKey] = { x, y: isBass ? maxY + 5 : minY - 5 };
+            }
+            // Slur rendering
+            if (ev.slurStart) {
+              pendingSlur[handKey] = { x, y: isBass ? maxY + 10 : minY - 11 };
+            }
+            if (ev.slurEnd && pendingSlur[handKey]) {
+              const ps = pendingSlur[handKey];
+              drawCurve(svg, ps.x, ps.y, x, isBass ? maxY + 10 : minY - 11, !isBass);
+              pendingSlur[handKey] = null;
+            }
+          });
+
+          // Draw Stems & Beat-Grouped Beams (CCOM Beaming)
+          const byBeatRendered = Array.from({ length: BEATS_PER_MEASURE }, () => []);
+          renderedNotes.forEach(rn => byBeatRendered[rn.it.beatIdx].push(rn));
+
+          byBeatRendered.forEach(grp => {
+            // Find beamable runs (d <= 0.75)
+            const beamedSet = new Set();
+            let i = 0;
+            while (i < grp.length) {
+              if (grp[i].ev.d > 0.75) { i++; continue; }
+              let j = i;
+              while (j + 1 < grp.length && grp[j + 1].ev.d <= 0.75) j++;
+              if (j > i) {
+                const run = grp.slice(i, j + 1);
+                run.forEach(r => beamedSet.add(r));
+                const avgUp = run.filter(r => r.stemUp).length >= run.length / 2;
+                const beamY = avgUp
+                  ? Math.min(...run.map(r => r.minY)) - 22
+                  : Math.max(...run.map(r => r.maxY)) + 22;
+                run.forEach(r => {
+                  const sx = avgUp ? r.x + 4.3 : r.x - 4.3;
+                  const syStart = avgUp ? r.maxY : r.minY;
+                  svg.appendChild(el("line", { x1: sx, y1: syStart, x2: sx, y2: beamY, stroke: "currentColor", "stroke-width": "1.15", class: "print-ink" }));
+                });
+                const xFirst = avgUp ? run[0].x + 4.3 : run[0].x - 4.3;
+                const xLast  = avgUp ? run[run.length - 1].x + 4.3 : run[run.length - 1].x - 4.3;
+                svg.appendChild(el("line", { x1: xFirst, y1: beamY, x2: xLast, y2: beamY, stroke: "currentColor", "stroke-width": "3.2", class: "print-ink" }));
+                // Secondary 16th beam stubs/segments
+                const subY = avgUp ? beamY + 5 : beamY - 5;
+                for (let k = 0; k < run.length; k++) {
+                  if (run[k].ev.d <= 0.25) {
+                    const sx = avgUp ? run[k].x + 4.3 : run[k].x - 4.3;
+                    if (k + 1 < run.length && run[k + 1].ev.d <= 0.25) {
+                      const nx = avgUp ? run[k + 1].x + 4.3 : run[k + 1].x - 4.3;
+                      svg.appendChild(el("line", { x1: sx, y1: subY, x2: nx, y2: subY, stroke: "currentColor", "stroke-width": "2.6", class: "print-ink" }));
+                    } else if (!(k > 0 && run[k - 1].ev.d <= 0.25)) {
+                      const stubDir = (k === run.length - 1) ? -8 : 8;
+                      svg.appendChild(el("line", { x1: sx, y1: subY, x2: sx + stubDir, y2: subY, stroke: "currentColor", "stroke-width": "2.6", class: "print-ink" }));
+                    }
+                  }
+                }
+              }
+              i = j + 1;
+            }
+
+            // Unbeamed stems & single flags
+            grp.forEach(r => {
+              if (beamedSet.has(r) || r.isWhole) return;
+              const sx = r.stemUp ? r.x + 4.3 : r.x - 4.3;
+              const sy1 = r.stemUp ? r.maxY : r.minY;
+              const sy2 = r.stemUp ? r.minY - 24 : r.maxY + 24;
+              svg.appendChild(el("line", { x1: sx, y1: sy1, x2: sx, y2: sy2, stroke: "currentColor", "stroke-width": "1.15", class: "print-ink" }));
+              if (r.ev.d <= 0.75) {
+                const dir = r.stemUp ? 1 : -1;
+                svg.appendChild(el("path", {
+                  d: `M ${sx} ${sy2} Q ${sx + 8} ${sy2 + dir * 6} ${sx + 5} ${sy2 + dir * 13}`,
+                  fill: "none", stroke: "currentColor", "stroke-width": "1.7", class: "print-ink"
+                }));
+                if (r.ev.d <= 0.25) {
+                  svg.appendChild(el("path", {
+                    d: `M ${sx} ${sy2 + dir * 5} Q ${sx + 8} ${sy2 + dir * 11} ${sx + 5} ${sy2 + dir * 18}`,
+                    fill: "none", stroke: "currentColor", "stroke-width": "1.7", class: "print-ink"
+                  }));
+                }
+              }
+            });
+          });
+        });
+
+        // Pedal markings beneath bass staff
+        if (hasPedal) drawPedalMarks(svg, m, mx, mWidth, BEATS_PER_MEASURE, pedY);
+
+        // Barlines (spanning Grand Staff)
+        const bxEnd = mx + mWidth;
+        if (m.finalBar) {
+          svg.appendChild(el("line", { x1: bxEnd - 4.5, y1: trebleTop, x2: bxEnd - 4.5, y2: bassBot, stroke: "currentColor", "stroke-width": "1.1", class: "print-ink" }));
+          svg.appendChild(el("line", { x1: bxEnd, y1: trebleTop, x2: bxEnd, y2: bassBot, stroke: "currentColor", "stroke-width": "3.2", class: "print-ink" }));
+        } else if (m.doubleBar) {
+          svg.appendChild(el("line", { x1: bxEnd - 3.5, y1: trebleTop, x2: bxEnd - 3.5, y2: bassBot, stroke: "currentColor", "stroke-width": "1.1", class: "print-ink" }));
+          svg.appendChild(el("line", { x1: bxEnd, y1: trebleTop, x2: bxEnd, y2: bassBot, stroke: "currentColor", "stroke-width": "1.1", class: "print-ink" }));
+        } else {
+          svg.appendChild(el("line", { x1: bxEnd, y1: trebleTop, x2: bxEnd, y2: bassBot, stroke: "currentColor", "stroke-width": "1.0", class: "print-ink" }));
+        }
+      });
+
+      return svg;
+    }
+
+    // =========================================================================
+    // 4. HD JIANPU SVG RENDERER (标准双手简谱)
+    // =========================================================================
+    function renderJianpuSystem(sysMeasures, sysIdx) {
+      const W = 1000;
+      const leftMargin = 34, rightMargin = 14;
+      const barsPerSys = SCORE_DATA.meta.barsPerSystem || 4;
+      const mWidth = (W - leftMargin - rightMargin) / barsPerSys;
+      const semiShift = getTransposeSemitones();
+      const useFlats = KEYS[activeKeyName].useFlats;
+
+      const hasLyrics = sysMeasures.some(m => m.rh.some(e => e.lyric));
+      const hasPedal = sysMeasures.some(m => m.pedal && m.pedal.length);
+      const maxRh = Math.max(...sysMeasures.flatMap(m => m.rh.map(e => e.n.length)));
+      const maxLh = Math.max(...sysMeasures.flatMap(m => m.lh.map(e => e.n.length)));
+
+      const rhY = maxRh >= 3 ? 82 : 66;
+      const lyricY = rhY + 26;
+      const lhY = (hasLyrics ? lyricY : rhY + 12) + (maxLh >= 3 ? 66 : maxLh >= 2 ? 48 : 34);
+      const pedY = lhY + 34;
+      const H = hasPedal ? pedY + 12 : lhY + 28;
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "score-svg" });
+      svg.appendChild(el("text", {
+        x: leftMargin - 6, y: 18, "font-size": 11.5, fill: "var(--muted-foreground, #64748b)", class: "print-muted"
+      }, `(${sysMeasures[0].num})`));
+
+      const bTop = rhY - (maxRh >= 3 ? 52 : 22);
+      const bBot = lhY + 14;
+      drawBrace(svg, leftMargin - 12, bTop, bBot);
+      svg.appendChild(el("line", { x1: leftMargin, y1: bTop + 2, x2: leftMargin, y2: bBot - 2, stroke: "currentColor", "stroke-width": "1.3", class: "print-ink" }));
+
+      let pendingTie = { rh: null, lh: null };
+      if (sysIdx > 0) {
+        const prevM = SCORE_DATA.measures[sysIdx - 1];
+        if (prevM.rh.length && prevM.rh[prevM.rh.length - 1].tieStart) pendingTie.rh = { x: leftMargin + 2, y: rhY - 17 };
+        if (prevM.lh.length && prevM.lh[prevM.lh.length - 1].tieStart) pendingTie.lh = { x: leftMargin + 2, y: lhY - 17 };
+      }
+
+      sysMeasures.forEach((m, mIdx) => {
+        const mx = leftMargin + mIdx * mWidth;
+        const inLoop = loopOn && m.num >= loopStartM && m.num <= loopEndM;
+        const hitRect = el("rect", {
+          x: mx, y: 6, width: mWidth, height: H - 10, rx: 4,
+          fill: "transparent", class: "measure-hit" + (inLoop ? " measure-loop" : ""),
+          "data-measure": m.num
+        });
+        hitRect.addEventListener("click", () => startPlaybackFrom(m.num - 1));
+        svg.appendChild(hitRect);
+
+        (m.chords || []).forEach(c => {
+          const cx = mx + 12 + (c.beat / BEATS_PER_MEASURE) * (mWidth - 22);
+          svg.appendChild(el("text", {
+            x: cx, y: 20, "font-size": 11.5, "font-weight": "700",
+            fill: "var(--primary, #2563eb)", class: "sans-text print-muted"
+          }, transposeChordSymbol(c.symbol, semiShift, useFlats)));
+        });
+        if (m.dynamics) {
+          svg.appendChild(el("text", {
+            x: mx + mWidth - 8, y: 20, "font-size": 11, "font-style": "italic", "font-weight": "700", "text-anchor": "end",
+            fill: "var(--muted-foreground, #475569)", class: "print-muted"
+          }, m.dynamics));
+        }
+
+        [["rh", rhY, false], ["lh", lhY, true]].forEach(([handKey, baseY, isLH]) => {
+          const lay = computeBeatLayout(m[handKey], mx, mWidth, BEATS_PER_MEASURE);
+          const stackGap = isLH ? 24 : 18;
+
+          lay.items.forEach(it => {
+            const ev = it.ev, x = it.x;
+            const parsed = ev.n.map(parseNoteToken);
+            const g = el("g", { opacity: ev.tieEnd ? "0.45" : "1" });
+            const has1 = ev.d <= 0.75, has2 = ev.d <= 0.25;
+            const isDotted = [0.75, 1.5, 3].some(v => Math.abs(ev.d - v) < 1e-6);
+
+            let topY = baseY - 15;
+            parsed.forEach((p, idx) => {
+              const y = baseY - idx * stackGap;
+              topY = Math.min(topY, y - 15);
+              if (p.rest) {
+                g.appendChild(el("text", { x, y, "font-size": 15, "font-weight": "700", "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, "0"));
+                return;
+              }
+              const jp = midiToJianpu(p.midi + semiShift, activeKeyName);
+              if (jp.acc) {
+                g.appendChild(el("text", { x: x - 8.5, y: y - 4, "font-size": 10.5, "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, jp.acc));
+              }
+              g.appendChild(el("text", { x, y, "font-size": isLH ? 14 : 15, "font-weight": "700", "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, jp.digit));
+              if (isDotted) {
+                g.appendChild(el("circle", { cx: x + 8.5, cy: y - 4.5, r: 1.65, fill: "currentColor", class: "print-ink" }));
+              }
+              if (jp.oct > 0) {
+                for (let k = 0; k < jp.oct; k++) {
+                  const dy = y - 14 - k * 4.2;
+                  g.appendChild(el("circle", { cx: x, cy: dy, r: 1.45, fill: "currentColor", class: "print-ink" }));
+                  topY = Math.min(topY, dy - 3);
+                }
+              }
+              if (jp.oct < 0) {
+                const extra = idx === 0 ? (has2 ? 7.5 : has1 ? 4.5 : 0) : 0;
+                for (let k = 0; k < Math.abs(jp.oct); k++) {
+                  g.appendChild(el("circle", { cx: x, cy: y + 3.8 + extra + k * 3.7, r: 1.35, fill: "currentColor", class: "print-ink" }));
+                }
+              }
+            });
+            svg.appendChild(g);
+
+            // Prolongation dashes (d >= 2, non-rest)
+            if (ev.d >= 2 && !parsed[0].rest) {
+              const wholeBeats = Math.floor(ev.d);
+              for (let k = 1; k < wholeBeats; k++) {
+                const db = it.beatIdx + k;
+                if (db < BEATS_PER_MEASURE) {
+                  const dx = mx + lay.padL + db * lay.beatW + lay.beatW * 0.22;
+                  svg.appendChild(el("text", { x: dx, y: baseY - 2, "font-size": 15, "font-weight": "700", "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, "-"));
+                }
+              }
+            }
+
+            // Fingering
+            if (ev.f && ev.f.length) {
+              const fy = isLH ? baseY + 20 : topY - 4;
+              svg.appendChild(el("text", {
+                x, y: fy, "font-size": 9.5, "font-weight": "600", "text-anchor": "middle",
+                fill: "var(--muted-foreground, #475569)", class: "sans-text print-muted"
+              }, ev.f.slice().reverse().join("\u2009")));
+            }
+            // Articulation
+            if (ev.art && !isLH) {
+              const sym = ev.art === "staccato" ? "·" : ev.art === "tenuto" ? "—" : ">";
+              svg.appendChild(el("text", { x, y: topY - (ev.f ? 14 : 4), "font-size": 11, "font-weight": "700", "text-anchor": "middle", fill: "currentColor", class: "print-ink" }, sym));
+            }
+            // Lyric
+            if (!isLH && ev.lyric) {
+              svg.appendChild(el("text", { x, y: lyricY, "font-size": 11, "text-anchor": "middle", fill: "var(--muted-foreground, #334155)", class: "sans-text print-muted" }, ev.lyric));
+            }
+
+            // Ties
+            if (ev.tieEnd && pendingTie[handKey]) {
+              drawCurve(svg, pendingTie[handKey].x, pendingTie[handKey].y, x, topY - 2, true);
+              pendingTie[handKey] = null;
+            }
+            if (ev.tieStart) pendingTie[handKey] = { x, y: topY - 2 };
+          });
+
+          // Beat-grouped underlines
+          for (let b = 0; b < BEATS_PER_MEASURE; b++) {
+            const grp = lay.byBeat[b];
+            const drawRun = (pred, yPos) => {
+              let i = 0;
+              while (i < grp.length) {
+                if (!pred(grp[i])) { i++; continue; }
+                let j = i;
+                while (j + 1 < grp.length && pred(grp[j + 1])) j++;
+                svg.appendChild(el("line", { x1: grp[i].x - 5.2, y1: yPos, x2: grp[j].x + 5.2, y2: yPos, stroke: "currentColor", "stroke-width": "1.3", class: "print-ink" }));
+                i = j + 1;
+              }
+            };
+            drawRun(it => it.ev.d <= 0.75, baseY + 3.2);
+            drawRun(it => it.ev.d <= 0.25, baseY + 6.4);
+          }
+        });
+
+        if (hasPedal) drawPedalMarks(svg, m, mx, mWidth, BEATS_PER_MEASURE, pedY);
+
+        const bxEnd = mx + mWidth;
+        const drawBar = (xPos, sw) => {
+          svg.appendChild(el("line", { x1: xPos, y1: rhY - (maxRh >= 3 ? 46 : 20), x2: xPos, y2: rhY + 10, stroke: "currentColor", "stroke-width": sw, class: "print-ink" }));
+          svg.appendChild(el("line", { x1: xPos, y1: lhY - (maxLh >= 3 ? 58 : maxLh >= 2 ? 36 : 18), x2: xPos, y2: lhY + 14, stroke: "currentColor", "stroke-width": sw, class: "print-ink" }));
+        };
+        if (m.finalBar) { drawBar(bxEnd - 4.5, "1.2"); drawBar(bxEnd, "3.0"); }
+        else if (m.doubleBar) { drawBar(bxEnd - 3.5, "1.2"); drawBar(bxEnd, "1.2"); }
+        else drawBar(bxEnd, "1.1");
+      });
+
+      return svg;
+    }
+
+    function renderScore() {
+      const container = document.getElementById("scoreContainer");
+      container.innerHTML = "";
+      const secStartMap = new Map((SCORE_DATA.sections || []).map(s => [s.start, s]));
+      const barsPerSys = SCORE_DATA.meta.barsPerSystem || 4;
+
+      for (let i = 0; i < SCORE_DATA.measures.length; i += barsPerSys) {
+        const sysMeasures = SCORE_DATA.measures.slice(i, i + barsPerSys);
+        const sec = secStartMap.get(sysMeasures[0].num);
+        const block = document.createElement("div");
+        block.className = "system-block";
+        if (sec) {
+          block.id = "sec-" + sec.id;
+          const b = document.createElement("div");
+          b.className = "section-banner";
+          b.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.5px;">${sec.name}</strong>
+              <span class="badge">m.${sec.start}–${sec.end}</span>
+            </div>
+            <span class="muted" style="font-size:12px;">${sec.desc || ""}</span>
+          `;
+          block.appendChild(b);
+        }
+        const svg = currentView === "staff"
+          ? renderStaffSystem(sysMeasures, i, i === 0)
+          : renderJianpuSystem(sysMeasures, i);
+        block.appendChild(svg);
+        container.appendChild(block);
+      }
+      updateMetaHeaders();
+    }
+
+    // =========================================================================
+    // 5. LIVE INTERACTIVE 61-KEY PIANO KEYBOARD (C2 = 36 .. C7 = 96)
+    // =========================================================================
+    const KEY_MIN = 36, KEY_MAX = 96;
+    const isBlackMidi = (m) => [1, 3, 6, 8, 10].includes(m % 12);
+    const keyElMap = new Map();
+
+    function buildPianoKeyboard() {
+      const svg = document.getElementById("pianoSvg");
+      svg.innerHTML = "";
+      keyElMap.clear();
+      const whites = [];
+      for (let m = KEY_MIN; m <= KEY_MAX; m++) if (!isBlackMidi(m)) whites.push(m);
+      const ww = 1050 / whites.length;
+
+      // White keys
+      whites.forEach((midi, idx) => {
+        const rect = el("rect", {
+          x: idx * ww, y: 0, width: ww - 0.6, height: 82, rx: 2,
+          class: "pk-white", "data-midi": midi
+        });
+        rect.addEventListener("mousedown", () => auditionKey(midi));
+        svg.appendChild(rect);
+        keyElMap.set(midi, rect);
+        if (midi % 12 === 0) {
+          svg.appendChild(el("text", {
+            x: idx * ww + ww / 2, y: 76, "font-size": 8.5, "text-anchor": "middle",
+            fill: "#64748b", class: "sans-text"
+          }, "C" + (Math.floor(midi / 12) - 1)));
+        }
+      });
+
+      // Black keys
+      let wIdx = 0;
+      for (let m = KEY_MIN; m <= KEY_MAX; m++) {
+        if (!isBlackMidi(m)) { wIdx++; continue; }
+        const bw = ww * 0.62;
+        const bx = wIdx * ww - bw / 2;
+        const rect = el("rect", {
+          x: bx, y: 0, width: bw, height: 50, rx: 2,
+          class: "pk-black", "data-midi": m
+        });
+        rect.addEventListener("mousedown", () => auditionKey(m));
+        svg.appendChild(rect);
+        keyElMap.set(m, rect);
+      }
+    }
+
+    function updateKeyboardHighlights(rhMidis, lhMidis) {
+      keyElMap.forEach(r => r.classList.remove("pk-rh", "pk-lh", "pk-both"));
+      const rhSet = new Set(rhMidis);
+      const lhSet = new Set(lhMidis);
+      const all = new Set([...rhMidis, ...lhMidis]);
+      all.forEach(m => {
+        const r = keyElMap.get(m);
+        if (!r) return;
+        if (rhSet.has(m) && lhSet.has(m)) r.classList.add("pk-both");
+        else if (rhSet.has(m)) r.classList.add("pk-rh");
+        else r.classList.add("pk-lh");
+      });
+      const readout = document.getElementById("activeNotesReadout");
+      if (all.size === 0) readout.textContent = "当前发音：—";
+      else {
+        const rhStr = rhMidis.length ? "RH: " + rhMidis.map(midiToLabel).join(" ") : "";
+        const lhStr = lhMidis.length ? "LH: " + lhMidis.map(midiToLabel).join(" ") : "";
+        readout.textContent = [rhStr, lhStr].filter(Boolean).join("  |  ");
+      }
+    }
+
+    // =========================================================================
+    // 6. WEB AUDIO PIANO SYNTHESIZER + METRONOME + A-B LOOP + HANDS SEPARATE
+    // =========================================================================
+    let audioCtx = null;
+    let isPlaying = false;
+    let playTimer = null;
+    let scheduledNodes = [];
+    let currentMeasureIdx = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playPianoTone(midi, startTime, durSec, velocity = 0.22, pedalExtend = 0) {
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const master = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(freq * 6.5, 5200), startTime);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 340), startTime + Math.min(durSec + pedalExtend + 0.8, 3.2));
+
+      const partials = [
+        { mult: 1, gain: 1.0, type: "triangle" },
+        { mult: 2, gain: 0.35, type: "sine" },
+        { mult: 3, gain: 0.14, type: "sine" },
+        { mult: 4, gain: 0.05, type: "sine" }
+      ];
+      const totalDur = durSec + pedalExtend;
+      const release = Math.min(0.9, Math.max(0.28, totalDur * 0.42));
+      master.gain.setValueAtTime(0.0001, startTime);
+      master.gain.linearRampToValueAtTime(velocity, startTime + 0.01);
+      master.gain.exponentialRampToValueAtTime(velocity * 0.38, startTime + Math.max(0.08, totalDur));
+      master.gain.exponentialRampToValueAtTime(0.0001, startTime + totalDur + release);
+
+      filter.connect(master);
+      master.connect(audioCtx.destination);
+
+      partials.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const pg = audioCtx.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(freq * p.mult, startTime);
+        pg.gain.setValueAtTime(p.gain, startTime);
+        osc.connect(pg);
+        pg.connect(filter);
+        osc.start(startTime);
+        osc.stop(startTime + totalDur + release + 0.05);
+        scheduledNodes.push(osc);
+      });
+    }
+
+    function playClick(startTime, strong) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(strong ? 1100 : 760, startTime);
+      g.gain.setValueAtTime(0.001, startTime);
+      g.gain.linearRampToValueAtTime(strong ? 0.16 : 0.09, startTime + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.045);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.06);
+      scheduledNodes.push(osc);
+    }
+
+    function auditionKey(midi) {
+      ensureAudio();
+      playPianoTone(midi, audioCtx.currentTime + 0.01, 0.7, 0.24, 0.2);
+      updateKeyboardHighlights([midi], []);
+      setTimeout(() => { if (!isPlaying) updateKeyboardHighlights([], []); }, 450);
+    }
+
+    function dynVelocity(dyn) {
+      const map = { ppp: 0.08, pp: 0.11, p: 0.14, mp: 0.18, mf: 0.22, f: 0.27, ff: 0.32 };
+      if (!dyn) return null;
+      for (const k of Object.keys(map)) if (dyn.includes(k)) return map[k];
+      return null;
+    }
+
+    function buildRangeTimeline(startIdx, endIdx) {
+      const semi = getTransposeSemitones();
+      const buildHand = (handKey) => {
+        const flat = [];
+        let cursor = 0;
+        let curDynVel = 0.20;
+        for (let mIdx = startIdx; mIdx <= endIdx; mIdx++) {
+          const m = SCORE_DATA.measures[mIdx];
+          const dv = dynVelocity(m.dynamics);
+          if (dv !== null) curDynVel = dv;
+          const hasPedal = Boolean(m.pedal && m.pedal.some(p => p.type === "down" || p.type === "change"));
+          for (const ev of m[handKey]) {
+            const midis = ev.n.map(parseNoteToken).filter(p => !p.rest).map(p => p.midi + semi);
+            flat.push({
+              mIdx, startBeat: cursor, durBeats: ev.d, midis,
+              tieEnd: Boolean(ev.tieEnd),
+              art: ev.art || "",
+              vel: curDynVel * (ev.art === "accent" ? 1.22 : 1.0) * (handKey === "lh" ? 0.78 : 1.0),
+              pedalTail: hasPedal ? 0.35 : 0
+            });
+            cursor += ev.d;
+          }
+        }
+        const merged = [];
+        for (const it of flat) {
+          if (it.tieEnd && merged.length > 0) {
+            merged[merged.length - 1].durBeats += it.durBeats;
+          } else if (it.midis.length > 0) {
+            merged.push({ ...it });
+          }
+        }
+        return merged;
+      };
+      return {
+        rh: buildHand("rh"),
+        lh: buildHand("lh"),
+        totalBeats: (endIdx - startIdx + 1) * BEATS_PER_MEASURE
+      };
+    }
+
+    function clearMeasureHighlight() {
+      document.querySelectorAll(".measure-active").forEach(n => n.classList.remove("measure-active"));
+    }
+
+    function highlightMeasure(mNum) {
+      clearMeasureHighlight();
+      const rect = document.querySelector(`.measure-hit[data-measure="${mNum}"]`);
+      if (rect) rect.classList.add("measure-active");
+      const sec = (SCORE_DATA.sections || []).find(s => mNum >= s.start && mNum <= s.end);
+      document.getElementById("nowPlaying").textContent =
+        `第 ${mNum} 小节${sec ? " · " + sec.name : ""} (${KEYS[activeKeyName].label})`;
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      scheduledNodes.forEach(n => { try { n.stop(); } catch {} });
+      scheduledNodes = [];
+      clearMeasureHighlight();
+      updateKeyboardHighlights([], []);
+      document.getElementById("btnPlay").textContent = "▶ 播放全曲";
+      document.getElementById("nowPlaying").textContent = "已停止（点击任意小节随点随播）";
+    }
+
+    function startPlaybackFrom(mIdx) {
+      stopPlayback();
+      ensureAudio();
+
+      const startIdx = loopOn ? Math.max(0, Math.min(SCORE_DATA.measures.length - 1, loopStartM - 1)) : mIdx;
+      const endIdx = loopOn ? Math.max(startIdx, Math.min(SCORE_DATA.measures.length - 1, loopEndM - 1)) : SCORE_DATA.measures.length - 1;
+      const effectiveStart = (loopOn && mIdx >= startIdx && mIdx <= endIdx) ? mIdx : startIdx;
+
+      isPlaying = true;
+      currentMeasureIdx = effectiveStart;
+      document.getElementById("btnPlay").textContent = "❚❚ 暂停";
+
+      const secPerBeat = 60 / currentBpm;
+      const t0 = audioCtx.currentTime + 0.08;
+      const tl = buildRangeTimeline(effectiveStart, endIdx);
+
+      const scheduleHand = (events) => {
+        events.forEach(ev => {
+          const playDur = (ev.art === "staccato" ? ev.durBeats * 0.5 : ev.durBeats) * secPerBeat;
+          const vel = ev.vel / Math.sqrt(ev.midis.length);
+          ev.midis.forEach(midi => playPianoTone(midi, t0 + ev.startBeat * secPerBeat, playDur, vel, ev.pedalTail * secPerBeat));
+        });
+      };
+
+      if (handMode === "both" || handMode === "rh") scheduleHand(tl.rh);
+      if (handMode === "both" || handMode === "lh") scheduleHand(tl.lh);
+
+      if (metroOn) {
+        for (let b = 0; b < tl.totalBeats; b++) {
+          playClick(t0 + b * secPerBeat, b % BEATS_PER_MEASURE === 0);
+        }
+      }
+
+      highlightMeasure(effectiveStart + 1);
+
+      playTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const elapsedBeats = (audioCtx.currentTime - t0) / secPerBeat;
+        if (elapsedBeats >= tl.totalBeats + 0.15) {
+          if (loopOn) startPlaybackFrom(startIdx);
+          else stopPlayback();
+          return;
+        }
+        const curM = effectiveStart + Math.min(endIdx - effectiveStart, Math.max(0, Math.floor(elapsedBeats / BEATS_PER_MEASURE)));
+        if (curM !== currentMeasureIdx) {
+          currentMeasureIdx = curM;
+          highlightMeasure(curM + 1);
+          const rect = document.querySelector(`.measure-hit[data-measure="${curM + 1}"]`);
+          if (rect) rect.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        // Live piano keyboard sync
+        const activeRh = (handMode === "both" || handMode === "rh")
+          ? tl.rh.filter(e => elapsedBeats >= e.startBeat && elapsedBeats < e.startBeat + e.durBeats).flatMap(e => e.midis)
+          : [];
+        const activeLh = (handMode === "both" || handMode === "lh")
+          ? tl.lh.filter(e => elapsedBeats >= e.startBeat && elapsedBeats < e.startBeat + e.durBeats).flatMap(e => e.midis)
+          : [];
+        updateKeyboardHighlights(activeRh, activeLh);
+      }, 45);
+    }
+
+    // =========================================================================
+    // 7. UI INITIALIZATION & EVENT WIRING
+    // =========================================================================
+    function updateMetaHeaders() {
+      const m = SCORE_DATA.meta;
+      const k = KEYS[activeKeyName];
+      document.title = `${m.title} — Anyons' Piano Learning Skill`;
+      document.getElementById("pageTitle").textContent = m.title;
+      document.getElementById("pageSubtitle").textContent =
+        `${m.subtitle || ""} · ${k.label}（${k.name}）· ${m.timeSig} 拍 · ♩ = ${currentBpm}${m.tempoTerm ? " · " + m.tempoTerm : ""}`;
+      document.getElementById("badgeMeasureCount").textContent = `全曲 ${SCORE_DATA.measures.length} 小节`;
+      document.getElementById("sheetTitle").textContent = m.title;
+      document.getElementById("sheetMetaLine").textContent =
+        `${k.label}（${k.name}）  |  ${m.timeSig}  |  ♩ = ${currentBpm}  ${m.tempoTerm ? "|  " + m.tempoTerm : ""}`;
+      document.getElementById("viewModeHint").textContent =
+        `当前视图：${currentView === "staff" ? "五线谱大谱表" : "标准简谱"}（点击任意小节即可起播）`;
+      document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("btn-active", b.dataset.view === currentView));
+    }
+
+    function initUI() {
+      // Key select options (Original key + C friendly + all 12 standard keys)
+      const sel = document.getElementById("keySelect");
+      const order = [BASE_KEY, ...Object.keys(KEYS).filter(k => k !== BASE_KEY)];
+      order.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `${KEYS[k].label}${k === BASE_KEY ? "（原调）" : k === "C" ? "（全白键）" : ""}`;
+        sel.appendChild(opt);
+      });
+      sel.value = activeKeyName;
+      sel.addEventListener("change", (e) => {
+        activeKeyName = e.target.value;
+        renderScore();
+        if (isPlaying) startPlaybackFrom(currentMeasureIdx);
+      });
+
+      // Tempo slider
+      const slider = document.getElementById("tempoSlider");
+      slider.value = currentBpm;
+      document.getElementById("tempoVal").textContent = `♩=${currentBpm}`;
+      slider.addEventListener("input", (e) => {
+        currentBpm = Number(e.target.value);
+        document.getElementById("tempoVal").textContent = `♩=${currentBpm}`;
+        updateMetaHeaders();
+        if (isPlaying) startPlaybackFrom(currentMeasureIdx);
+      });
+
+      // View buttons
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentView = btn.dataset.view;
+          renderScore();
+          if (isPlaying) highlightMeasure(currentMeasureIdx + 1);
+        });
+      });
+
+      // Hand buttons
+      document.querySelectorAll(".hand-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          handMode = btn.dataset.hand;
+          document.querySelectorAll(".hand-btn").forEach(b => b.classList.toggle("btn-active", b.dataset.hand === handMode));
+          if (isPlaying) startPlaybackFrom(currentMeasureIdx);
+        });
+      });
+
+      // Metronome
+      document.getElementById("btnMetro").addEventListener("click", (e) => {
+        metroOn = !metroOn;
+        e.target.textContent = `🥁 节拍器：${metroOn ? "开" : "关"}`;
+        e.target.classList.toggle("btn-active", metroOn);
+        if (isPlaying) startPlaybackFrom(currentMeasureIdx);
+      });
+
+      // Loop controls
+      const ls = document.getElementById("loopStart");
+      const le = document.getElementById("loopEnd");
+      ls.max = SCORE_DATA.measures.length;
+      le.max = SCORE_DATA.measures.length;
+      ls.value = loopStartM;
+      le.value = loopEndM;
+      const syncLoop = () => {
+        loopStartM = Math.max(1, Math.min(SCORE_DATA.measures.length, Number(ls.value) || 1));
+        loopEndM = Math.max(loopStartM, Math.min(SCORE_DATA.measures.length, Number(le.value) || loopStartM));
+        ls.value = loopStartM; le.value = loopEndM;
+        renderScore();
+      };
+      ls.addEventListener("change", syncLoop);
+      le.addEventListener("change", syncLoop);
+      document.getElementById("btnLoop").addEventListener("click", (e) => {
+        loopOn = !loopOn;
+        e.target.textContent = `🔁 循环：${loopOn ? "开" : "关"}`;
+        e.target.classList.toggle("btn-active", loopOn);
+        renderScore();
+        if (isPlaying) startPlaybackFrom(loopOn ? loopStartM - 1 : currentMeasureIdx);
+      });
+
+      // Section jump pills
+      const nav = document.getElementById("sectionNav");
+      if (SCORE_DATA.sections && SCORE_DATA.sections.length) {
+        const lbl = document.createElement("span");
+        lbl.className = "muted";
+        lbl.textContent = "快速跳转段落：";
+        nav.appendChild(lbl);
+        SCORE_DATA.sections.forEach(sec => {
+          const b = document.createElement("button");
+          b.textContent = `${sec.name} (m.${sec.start}–${sec.end})`;
+          b.addEventListener("click", () => {
+            const target = document.getElementById("sec-" + sec.id);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            loopStartM = sec.start; loopEndM = sec.end;
+            ls.value = sec.start; le.value = sec.end;
+            startPlaybackFrom(sec.start - 1);
+          });
+          nav.appendChild(b);
+        });
+      }
+
+      // Play / Stop / Print / Dock toggle
+      document.getElementById("btnPlay").addEventListener("click", () => {
+        if (isPlaying) stopPlayback();
+        else startPlaybackFrom(currentMeasureIdx || 0);
+      });
+      document.getElementById("btnStop").addEventListener("click", () => {
+        currentMeasureIdx = 0;
+        stopPlayback();
+      });
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+      document.getElementById("btnToggleDock").addEventListener("click", (e) => {
+        const dock = document.getElementById("pianoDock");
+        dock.classList.toggle("dock-collapsed");
+        e.target.textContent = dock.classList.contains("dock-collapsed") ? "展开键盘" : "收起键盘";
+      });
+
+      // Practice Tips
+      const tipsGrid = document.getElementById("tipsGrid");
+      const tips = SCORE_DATA.meta.practiceTips || [];
+      if (tips.length === 0) {
+        document.getElementById("tipsPanel").style.display = "none";
+      } else {
+        tipsGrid.innerHTML = tips.map((t, i) => `<div class="tip-item"><strong>要点 ${i + 1}：</strong>${t}</div>`).join("");
+      }
+
+      buildPianoKeyboard();
+      renderScore();
+    }
+
+    initUI();
+  </script>
+</body>
+</html>

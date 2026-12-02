@@ -1,0 +1,12 @@
+{
+  "name": "anyons-piano-learning-skill",
+  "displayName": "Anyons' Piano Learning Skill",
+  "version": "1.0.0",
+  "description": "Beginner-friendly piano learning skill following Central Conservatory of Music (CCOM) standards: analyzes uploaded Jianpu or Staff sheet images and generates HD interactive SVG piano scores with click-to-play audio, fingering, pedaling, and strict pitch/rhythm validation.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "这是我喜欢的曲子的五线谱图片，请按中央音乐学院标准帮我生成可随点随播的高清交互钢琴谱",
+    "分析我上传的简谱图片，补全适合初学者的指法与踏板标记，并生成支持双手分手慢练的交互琴谱",
+    "帮我把这首曲子的钢琴谱做成支持五线谱和简谱一键切换、点击任意小节就能试听的矢量练习谱"
+  ]
+}

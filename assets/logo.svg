@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Anyons' Piano Learning Skill Logo">
+  <defs>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded outer badge with ~10% margin -->
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#accentGrad)"/>
+  <!-- White piano keybed -->
+  <rect x="24" y="54" width="80" height="48" rx="8" fill="#FFFFFF"/>
+  <!-- Key dividers -->
+  <line x1="44" y1="54" x2="44" y2="102" stroke="#CBD5E1" stroke-width="2"/>
+  <line x1="64" y1="54" x2="64" y2="102" stroke="#CBD5E1" stroke-width="2"/>
+  <line x1="84" y1="54" x2="84" y2="102" stroke="#CBD5E1" stroke-width="2"/>
+  <!-- Black keys -->
+  <rect x="37" y="54" width="13" height="28" rx="3" fill="#0F172A"/>
+  <rect x="57.5" y="54" width="13" height="28" rx="3" fill="#0F172A"/>
+  <rect x="78" y="54" width="13" height="28" rx="3" fill="#0F172A"/>
+  <!-- Play triangle + music pulse wave in header -->
+  <path d="M 30 35 Q 40 22, 50 35 T 70 35" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+  <polygon points="82,25 99,34 82,43" fill="#FFFFFF"/>
+</svg>
